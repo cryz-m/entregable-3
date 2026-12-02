@@ -244,7 +244,12 @@ export async function submitGame(
   humanMoves: number[],
   resign: boolean,
 ): Promise<Seal> {
-  const source = await server.getAccount(address);
+  const accountResponse = await fetch(`${HORIZON_URL}/accounts/${address}`);
+  if (!accountResponse.ok) {
+    throw new ClubError("Tu carné de prácticas no está activo. Vuelve a entrar al club.");
+  }
+  const accountData = (await accountResponse.json()) as { sequence: string };
+  const source = new Account(address, accountData.sequence);
   let tx = new TransactionBuilder(source, {
     fee: BASE_FEE,
     networkPassphrase: NETWORK_PASSPHRASE,
@@ -335,7 +340,7 @@ export async function connectWallet(): Promise<string> {
 
 export async function disconnectWallet(): Promise<void> {
   try {
-    await disconnect();
+    await withTimeout(disconnect(), 2500, "La cartera no respondió.");
   } catch {
     // Si la extensión no responde, cerramos la sesión local igualmente.
   }

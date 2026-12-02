@@ -35,6 +35,12 @@ export function hexFromBytes(value: unknown): string {
     bytes = Uint8Array.from(value);
   } else if (value && typeof value === "object" && "data" in value) {
     bytes = Uint8Array.from((value as { data: number[] }).data);
+  } else if (value && typeof value === "object") {
+    const numeric = Object.values(value as Record<string, number>).filter(
+      (item) => typeof item === "number",
+    );
+    if (numeric.length === 0) return "";
+    bytes = Uint8Array.from(numeric);
   } else if (typeof value === "string") {
     return value.toLowerCase();
   } else {
