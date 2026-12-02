@@ -44,7 +44,7 @@ export default function Landing({ onConnect, connecting }: LandingProps) {
           </div>
           <div className="floating-acta">
             <span className="eyebrow">Acta n.º 014</span>
-            <b>Victoria · 34 jugadas</b>
+            <b>Victoria · 34 movimientos</b>
             <span className="floating-seal">A3F1 · C09E · 77B2</span>
             <span className="floating-ok">Sello comprobado</span>
           </div>

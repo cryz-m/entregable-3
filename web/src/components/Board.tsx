@@ -73,7 +73,7 @@ export default function Board({
       )}
       <div
         className={`board ${mini ? "board-mini" : ""}`}
-        role={mini ? "img" : "grid"}
+        role={mini ? "img" : "group"}
         aria-label={mini ? "Posición de ajedrez" : "Tablero de ajedrez"}
       >
         {ranks.map((rank) =>

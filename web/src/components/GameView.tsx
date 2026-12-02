@@ -343,7 +343,7 @@ export default function GameView({
               <div className="board-overlay">
                 <div className="result-card">
                   <span className="eyebrow">Acta cerrada</span>
-                  <h2>{outcomeLabel}</h2>
+                  <h2 aria-live="polite">{outcomeLabel}</h2>
                   <p className="result-reason">
                     {status === 0
                       ? "La mesa no pudo continuar"
@@ -410,7 +410,7 @@ export default function GameView({
               </div>
             </div>
             <div className="duel-divider" />
-            <div className="turn-line">
+            <div className="turn-line" aria-live="polite">
               <span
                 className={`turn-dot ${busy ? "thinking" : phase === "end" ? "over" : ""}`}
               />

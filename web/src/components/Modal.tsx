@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 type ModalProps = {
   children: ReactNode;
@@ -15,16 +15,24 @@ export default function Modal({
   dismissable = true,
   label,
 }: ModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && dismissable) onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
+    window.setTimeout(() => {
+      (closeRef.current ?? panelRef.current)?.focus();
+    }, 0);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
     };
   }, [dismissable, onClose]);
 
@@ -36,13 +44,16 @@ export default function Modal({
       }}
     >
       <div
+        ref={panelRef}
         className={`modal ${wide ? "modal-wide" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={label}
+        tabIndex={-1}
       >
         {dismissable && (
           <button
+            ref={closeRef}
             className="modal-close"
             onClick={onClose}
             aria-label="Cerrar"
