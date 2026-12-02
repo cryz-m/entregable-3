@@ -543,8 +543,9 @@ a:focus-visible {
 
 .floating-acta b {
   font-family: var(--serif);
-  font-size: 1.2rem;
+  font-size: 1.08rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .floating-seal {
