@@ -28,4 +28,4 @@ Se sirven localmente con `@fontsource`.
 
 El código propio de este repositorio se distribuye bajo la licencia MIT
 (`LICENSE`). Esa licencia no altera las licencias de las piezas, tipografías ni
-libertas de terceros.
+librerías de terceros.
