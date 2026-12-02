@@ -111,6 +111,10 @@ export default function App() {
   };
 
   const disconnect = async () => {
+    if (view === "game") {
+      showToast("Termina o abandona la partida antes de cerrar el carné.");
+      return;
+    }
     await disconnectWallet();
     window.localStorage.removeItem("gambito.member");
     setAddress(null);
