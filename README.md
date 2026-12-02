@@ -183,6 +183,16 @@ Verificar**: recupera el acta, recalcula el sello y lo compara con el guardado.
   devuelve el sello y el resultado para siempre.
 - La receta está en `web/src/lib/seal.ts` y en `contracts/club/src/seal.rs`; no
   hay dependencias ocultas.
+- Verificador independiente, sin dependencias ni red:
+
+```bash
+node scripts/verify-seal.mjs docs/acta-3.json
+# Socio: GB23… · Partida 3 · 85 movimientos
+# Sello válido: el acta produce exactamente el sello del archivo.
+```
+
+  `docs/acta-3.json` es el acta real de la victoria de 85 movimientos descargada
+  desde el libro. El script recalcula el sello y falla si cambia un solo byte.
 
 ## El autómata y el ELO
 
@@ -221,15 +231,14 @@ contracts/club/
   src/bot.rs        autómata determinista por nivel
   src/elo.rs        tabla de expectativa y variación entera
   src/seal.rs       receta SHA-256 y semilla
-  src/test.rs       17 pruebas de reglas y flujo
+  src/test.rs       20 pruebas de reglas, contrato y sello
 web/
   src/lib/club.ts   lectura/escritura Soroban, Varial, fondeo de prácticas
   src/lib/seal.ts   misma receta de sello en TypeScript
   src/lib/chess.ts  codificación de jugadas y notación española
   src/App.tsx       sesión, vistas y estado del club
   src/components/   portada, tablero, mesa, libro, certificado, ranking
-.github/workflows/  (no se usa: el token de publicación no tiene scope de workflows)
-scripts/            publicación de la web en la rama gh-pages
+scripts/            publicación en gh-pages y verificador independiente
 docs/captures/      capturas del README
 ```
 
@@ -321,10 +330,14 @@ https://cryz-m.github.io/entregable-3/.
 
 ### Pruebas ejecutadas
 
-- `cargo test`: 17 pruebas de reglas y contrato, incluidas mate del loco,
+- `cargo test`: 20 pruebas de reglas y contrato, incluidas mate del loco,
   enroque a través de jaque, captura al paso, promoción, ahogado, material
   insuficiente, 50 jugadas, determinismo del autómata, ELO, abandono, anulación
-  dentro de la ventana y rechazo fuera de ella.
+  dentro de la ventana y rechazo fuera de ella, y el índice que conserva las
+  últimas 20 actas por socio.
+- Reconstrucción exacta de la partida 3 en Rust: el contrato reproduce las 85
+  jugadas, obtiene el mismo sello `dc5de221…` y el mismo ELO. También se fija el
+  sello de la partida 1, que coincide byte a byte con el cálculo de TypeScript.
 - Verificación cruzada del sello entre Rust y TypeScript con la partida 1.
 - Partida completa contra el Novato jugada contra el contrato desplegado: 85
   movimientos, jaque mate, ELO 969 → 977, sello verificado después en el
@@ -361,3 +374,6 @@ https://cryz-m.github.io/entregable-3/.
 El historial de `main` está construido en commits pequeños: contrato, pruebas,
 interfaz, despliegue y documentación. La fecha del primer commit es la del inicio
 del proyecto.
+
+El código se distribuye bajo licencia MIT; las piezas y tipografías conservan sus
+licencias originales. Ver `NOTICE.md`.
