@@ -228,7 +228,8 @@ web/
   src/lib/chess.ts  codificación de jugadas y notación española
   src/App.tsx       sesión, vistas y estado del club
   src/components/   portada, tablero, mesa, libro, certificado, ranking
-.github/workflows/  pruebas del contrato y publicación en GitHub Pages
+.github/workflows/  (no se usa: el token de publicación no tiene scope de workflows)
+scripts/            publicación de la web en la rama gh-pages
 docs/captures/      capturas del README
 ```
 
@@ -297,8 +298,10 @@ stellar contract invoke --id "$CID" --source club-admin --network testnet -- \
   initialize --admin "$(stellar keys address club-admin)"
 ```
 
-La web se publica automáticamente en GitHub Pages al hacer push a `main`
-(`.github/workflows/web.yml`).
+La web se publica en GitHub Pages desde la rama `gh-pages` con
+`scripts/deploy-web.sh`: construye `web/dist`, copia el resultado a una rama
+huérfana y la empuja. GitHub Pages sirve esa rama en
+https://cryz-m.github.io/entregable-3/.
 
 ## Evidencia del despliegue
 
