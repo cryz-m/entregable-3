@@ -89,7 +89,7 @@ pub fn choose(pos: &Position, seed: u64, level: u32) -> Option<u16> {
         if level >= 2 && score < MATE_SCORE {
             // No regalar la pieza recién movida al rival.
             let moving = next.board[to as usize].abs();
-            if moving != chess::KING && next.attacked(to, -opponent) {
+            if moving != chess::KING && next.attacked(to, opponent) {
                 score -= 45;
             }
         }

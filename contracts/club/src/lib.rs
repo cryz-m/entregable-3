@@ -5,7 +5,8 @@ extern crate alloc;
 use alloc::vec::Vec as AllocVec;
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, BytesN, Env, Vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, Address,
+    BytesN, Env, Vec,
 };
 
 mod bot;
@@ -56,6 +57,14 @@ pub enum DataKey {
     Seal(u64),
     Acta(u64),
     Leaderboard,
+}
+
+#[contractevent]
+pub struct SealEvent {
+    #[topic]
+    pub player: Address,
+    pub id: u64,
+    pub seal: BytesN<32>,
 }
 
 #[contracttype]
@@ -567,8 +576,12 @@ impl ClubContract {
         bump_state(&env, &DataKey::NextGame);
         bump_instance(&env);
 
-        env.events()
-            .publish((symbol_short!("seal"), player), (id, hash));
+        SealEvent {
+            player: player.clone(),
+            id,
+            seal: hash.clone(),
+        }
+        .publish(&env);
 
         record
     }
