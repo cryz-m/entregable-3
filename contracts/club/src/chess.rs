@@ -117,9 +117,7 @@ fn sq(file: i32, rank: i32) -> Option<u8> {
 impl Position {
     pub fn start() -> Self {
         let mut board = [0i8; 64];
-        let back = [
-            ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK,
-        ];
+        let back = [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK];
         for file in 0..8 {
             board[file] = back[file];
             board[8 + file] = PAWN;
@@ -311,12 +309,7 @@ impl Position {
                     let promo_rank = if color == WHITE { 7 } else { 0 };
                     let one = from as i32 + dir;
                     if (0..64).contains(&one) && self.board[one as usize] == 0 {
-                        Self::push_pawn_moves(
-                            &mut out,
-                            from,
-                            one as u8,
-                            promo_rank,
-                        );
+                        Self::push_pawn_moves(&mut out, from, one as u8, promo_rank);
                         if r == start_rank {
                             let two = one + dir;
                             if (0..64).contains(&two) && self.board[two as usize] == 0 {

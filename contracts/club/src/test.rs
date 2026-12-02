@@ -1,8 +1,8 @@
 #![cfg(test)]
 
 use super::*;
-use soroban_sdk::testutils::{Address as _, Ledger as _};
 use chess::{encode, Position, Status};
+use soroban_sdk::testutils::{Address as _, Ledger as _};
 use soroban_sdk::vec;
 
 fn m(from: u8, to: u8) -> u16 {
@@ -201,7 +201,8 @@ fn admin_can_void_inside_the_review_window_only() {
     let human_moves = vec![&env, m(sq("e2"), sq("e4")) as u32];
     let seal = client.submit_game(&player, &1, &human_moves, &true);
 
-    env.ledger().set_timestamp(1_800_000_000 + REVIEW_SECONDS - 1);
+    env.ledger()
+        .set_timestamp(1_800_000_000 + REVIEW_SECONDS - 1);
     let voided = client.void_game(&admin, &seal.id);
     assert!(voided.voided);
     assert!(client.acta(&seal.id).is_none());
@@ -211,7 +212,8 @@ fn admin_can_void_inside_the_review_window_only() {
 
     env.ledger().set_timestamp(1_800_000_000);
     let second = client.submit_game(&player, &1, &human_moves, &true);
-    env.ledger().set_timestamp(1_800_000_000 + REVIEW_SECONDS + 1);
+    env.ledger()
+        .set_timestamp(1_800_000_000 + REVIEW_SECONDS + 1);
     let err = client.try_void_game(&admin, &second.id);
     assert!(err.is_err());
 }
@@ -249,25 +251,22 @@ fn sealing_extends_expiration_and_increments_game_id() {
     assert_eq!(ids.len(), 2);
 }
 
-
 /// Partida real sellada en Testnet (id 3): victoria en 85 movimientos contra
 /// el Novato. La semilla del autómata usa la dirección del socio y el id, así
 /// que esta prueba reconstruye exactamente la misma partida y el mismo sello.
 const DEMO_PLAYER: &str = "GB23RDFFY76LU76LPZR6AVTAV44UHIEXJSXUYJ4FQSBFQ6P3FOIBM3ZW";
 const WIN_MOVES: [u32; 43] = [
-    1357, 1162, 1941, 643, 3530, 2398, 4087, 4031, 3966, 2981, 3502, 1227, 1544, 16246, 2941,
-    2797, 3307, 3251, 3122, 3312, 2136, 3443, 2560, 3573, 2039, 3048, 2031, 1887, 1949, 1886,
-    3421, 3509, 3010, 705, 3951, 3517, 2358, 2788, 3947, 1099, 1804, 773, 3389,
+    1357, 1162, 1941, 643, 3530, 2398, 4087, 4031, 3966, 2981, 3502, 1227, 1544, 16246, 2941, 2797,
+    3307, 3251, 3122, 3312, 2136, 3443, 2560, 3573, 2039, 3048, 2031, 1887, 1949, 1886, 3421, 3509,
+    3010, 705, 3951, 3517, 2358, 2788, 3947, 1099, 1804, 773, 3389,
 ];
 const WIN_SEAL: [u8; 32] = [
-    0xdc, 0x5d, 0xe2, 0x21, 0x10, 0x63, 0xb6, 0x33, 0x3e, 0x6c, 0x82, 0x81, 0x16, 0x1d,
-    0x1c, 0x6e, 0x0b, 0x0a, 0xa7, 0x7e, 0xd0, 0x7e, 0x17, 0xb6, 0xf5, 0xad, 0x23, 0x72,
-    0xd3, 0x25, 0x83, 0x9c,
+    0xdc, 0x5d, 0xe2, 0x21, 0x10, 0x63, 0xb6, 0x33, 0x3e, 0x6c, 0x82, 0x81, 0x16, 0x1d, 0x1c, 0x6e,
+    0x0b, 0x0a, 0xa7, 0x7e, 0xd0, 0x7e, 0x17, 0xb6, 0xf5, 0xad, 0x23, 0x72, 0xd3, 0x25, 0x83, 0x9c,
 ];
 const GAME_ONE_SEAL: [u8; 32] = [
-    0x1d, 0xa2, 0x9e, 0xf9, 0x1e, 0xe1, 0x98, 0x30, 0xc3, 0xe9, 0xbc, 0x7d, 0xfc, 0x8f,
-    0x0c, 0x3c, 0x99, 0xa0, 0x51, 0x44, 0xa4, 0xcd, 0xc8, 0x5d, 0x19, 0xfe, 0x4f, 0x96,
-    0xf2, 0x3e, 0x29, 0xf8,
+    0x1d, 0xa2, 0x9e, 0xf9, 0x1e, 0xe1, 0x98, 0x30, 0xc3, 0xe9, 0xbc, 0x7d, 0xfc, 0x8f, 0x0c, 0x3c,
+    0x99, 0xa0, 0x51, 0x44, 0xa4, 0xcd, 0xc8, 0x5d, 0x19, 0xfe, 0x4f, 0x96, 0xf2, 0x3e, 0x29, 0xf8,
 ];
 
 #[test]
@@ -286,9 +285,7 @@ fn a_real_checkmate_game_is_reconstructed_and_sealed() {
 
     // El id de la partida real era 3; la semilla del autómata depende de él.
     env.as_contract(&client.address, || {
-        env.storage()
-            .persistent()
-            .set(&DataKey::NextGame, &3u64);
+        env.storage().persistent().set(&DataKey::NextGame, &3u64);
     });
 
     let mut moves = Vec::new(&env);

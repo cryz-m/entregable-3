@@ -57,13 +57,7 @@ pub fn acta_hash(
 }
 
 /// Semilla estable para cada respuesta del autómata.
-pub fn move_seed(
-    env: &Env,
-    player: &Address,
-    game_id: u64,
-    level: u32,
-    human_index: u32,
-) -> u64 {
+pub fn move_seed(env: &Env, player: &Address, game_id: u64, level: u32, human_index: u32) -> u64 {
     let mut bytes = Bytes::new(env);
     bytes.extend_from_slice(b"GAMBITO-SEED-V1|");
     let who = address_bytes(player);

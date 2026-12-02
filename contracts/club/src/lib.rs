@@ -5,8 +5,7 @@ extern crate alloc;
 use alloc::vec::Vec as AllocVec;
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, Address,
-    BytesN, Env, Vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, Address, BytesN, Env, Vec,
 };
 
 mod bot;
@@ -448,12 +447,7 @@ impl ClubContract {
 
     /// Lectura usada por la interfaz después de cada jugada del socio: el
     /// contrato responde con la jugada del autómata y el estado del tablero.
-    pub fn preview(
-        env: Env,
-        player: Address,
-        level: u32,
-        human_moves: Vec<u32>,
-    ) -> Preview {
+    pub fn preview(env: Env, player: Address, level: u32, human_moves: Vec<u32>) -> Preview {
         if level > 2 {
             soroban_sdk::panic_with_error!(&env, Error::BadLevel);
         }
@@ -572,7 +566,9 @@ impl ClubContract {
         save_acta(&env, &acta);
         push_seal_id(&env, &player, id);
 
-        env.storage().persistent().set(&DataKey::NextGame, &(id + 1));
+        env.storage()
+            .persistent()
+            .set(&DataKey::NextGame, &(id + 1));
         bump_state(&env, &DataKey::NextGame);
         bump_instance(&env);
 
