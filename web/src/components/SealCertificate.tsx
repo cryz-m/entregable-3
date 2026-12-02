@@ -60,7 +60,7 @@ export default function SealCertificate({
         <div className={`certificate-result result-${seal.outcome}`}>
           <span className="result-word">{result}</span>
           <span className="result-detail">
-            {seal.plies} jugadas · {formatDate(seal.played_at)}
+            {seal.plies} movimientos · {formatDate(seal.played_at)}
           </span>
         </div>
 

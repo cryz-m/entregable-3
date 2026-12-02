@@ -428,7 +428,8 @@ export default function GameView({
             <div className="card-heading">
               <span className="eyebrow">Notación de la mesa</span>
               <span className="moves-count">
-                {history.length} {history.length === 1 ? "jugada" : "jugadas"}
+                {history.length}{" "}
+                {history.length === 1 ? "movimiento" : "movimientos"}
               </span>
             </div>
             <div className="moves-scroll" ref={moveListRef}>
