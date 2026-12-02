@@ -97,6 +97,28 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
     }
   };
 
+  const download = (seal: Seal, acta: Acta) => {
+    const payload = {
+      format: "GAMBITO-ACTA-V1",
+      player: acta.player,
+      id: Number(acta.id),
+      level: acta.level,
+      played_at: Number(acta.played_at),
+      outcome: acta.outcome,
+      moves: acta.moves,
+      seal: seal.seal,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `acta-${seal.id}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const copy = async (seal: Seal) => {
     try {
       await navigator.clipboard.writeText(seal.seal);
@@ -175,7 +197,7 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
                       {resultLabel(seal.outcome)} contra {opponentName(seal.level)}
                     </b>
                     <small>
-                      {formatDateTime(seal.played_at)} · {seal.plies} jugadas
+                      {formatDateTime(seal.played_at)} · {seal.plies} movimientos
                     </small>
                   </span>
                   <span className="acta-rating">
@@ -202,7 +224,7 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
                         : `En revisión · ${reviewLeft} d`}
                   </span>
                   <span className="acta-caret" aria-hidden="true">
-                    {isOpen ? "−" : "+"}
+                    {isOpen ? "⌃" : "⌄"}
                   </span>
                 </button>
 
@@ -250,10 +272,10 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
                           {check === "checking" ? "Comprobando…" : "Verificar de nuevo"}
                         </button>
                         <button
-                          className="copy-button"
+                          className="certificate-link"
                           onClick={() => setCertificate(seal)}
                         >
-                          Ver certificado
+                          Ver certificado →
                         </button>
                       </div>
                       <div className="acta-block">
@@ -270,6 +292,14 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
                               )}.`
                             : "Las jugadas se borraron al cerrar la ventana de treinta días. El sello sigue en el libro."}
                         </small>
+                        {acta && (
+                          <button
+                            className="certificate-link"
+                            onClick={() => download(seal, acta)}
+                          >
+                            Descargar acta (JSON)
+                          </button>
+                        )}
                       </div>
                       <div className="acta-block">
                         <span className="eyebrow">Revisión</span>
@@ -294,7 +324,7 @@ export default function Archive({ address, seals, profile, onPlay }: ArchiveProp
                       <div className="acta-moves">
                         <div className="card-heading">
                           <span className="eyebrow">Partida completa</span>
-                          <span className="moves-count">{acta?.moves.length ?? 0} jugadas</span>
+                          <span className="moves-count">{acta?.moves.length ?? 0} movimientos</span>
                         </div>
                         <div className="acta-moves-grid">
                           {rows.map((row) => (

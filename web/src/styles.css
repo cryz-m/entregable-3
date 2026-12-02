@@ -1432,6 +1432,7 @@ a:focus-visible {
 }
 
 .game-heading h1 span {
+  margin-inline: 0.12em;
   font-style: italic;
   color: var(--muted);
 }
@@ -1828,9 +1829,7 @@ a:focus-visible {
 }
 
 .modal-wide .modal-close {
-  top: 1.4rem;
-  right: 1.9rem;
-  color: rgba(27, 42, 33, 0.45);
+  display: none;
 }
 
 .promo-card h2,
@@ -2077,6 +2076,22 @@ a:focus-visible {
 
 .copy-button:hover {
   border-color: var(--brass);
+}
+
+.certificate-link {
+  margin-top: 0.35rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid var(--brass);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.certificate-link:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .seal-hash {
@@ -2913,11 +2928,16 @@ a:focus-visible {
   }
 
   .band-inner {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.7rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem 1rem;
+    justify-items: center;
     padding-block: 0.9rem;
-    font-size: 0.58rem;
+    font-size: 0.56rem;
+  }
+
+  .band-dot {
+    display: none;
   }
 
   .how-grid {
@@ -3077,8 +3097,13 @@ a:focus-visible {
     font-size: 0.94rem;
   }
 
+  .landing-actions {
+    flex-direction: column;
+  }
+
   .landing-actions .btn {
-    flex: 1;
+    width: 100%;
+    flex: none;
   }
 
   .landing-visual {
@@ -3090,6 +3115,10 @@ a:focus-visible {
     left: -0.4rem;
     width: 220px;
     padding: 1rem;
+  }
+
+  .floating-acta b {
+    font-size: 1rem;
   }
 
   .floating-stamp {
