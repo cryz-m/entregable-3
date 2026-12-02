@@ -248,3 +248,79 @@ fn sealing_extends_expiration_and_increments_game_id() {
     let ids = client.seals_of(&player);
     assert_eq!(ids.len(), 2);
 }
+
+
+/// Partida real sellada en Testnet (id 3): victoria en 85 movimientos contra
+/// el Novato. La semilla del autómata usa la dirección del socio y el id, así
+/// que esta prueba reconstruye exactamente la misma partida y el mismo sello.
+const DEMO_PLAYER: &str = "GB23RDFFY76LU76LPZR6AVTAV44UHIEXJSXUYJ4FQSBFQ6P3FOIBM3ZW";
+const WIN_MOVES: [u32; 43] = [
+    1357, 1162, 1941, 643, 3530, 2398, 4087, 4031, 3966, 2981, 3502, 1227, 1544, 16246, 2941,
+    2797, 3307, 3251, 3122, 3312, 2136, 3443, 2560, 3573, 2039, 3048, 2031, 1887, 1949, 1886,
+    3421, 3509, 3010, 705, 3951, 3517, 2358, 2788, 3947, 1099, 1804, 773, 3389,
+];
+const WIN_SEAL: [u8; 32] = [
+    0xdc, 0x5d, 0xe2, 0x21, 0x10, 0x63, 0xb6, 0x33, 0x3e, 0x6c, 0x82, 0x81, 0x16, 0x1d,
+    0x1c, 0x6e, 0x0b, 0x0a, 0xa7, 0x7e, 0xd0, 0x7e, 0x17, 0xb6, 0xf5, 0xad, 0x23, 0x72,
+    0xd3, 0x25, 0x83, 0x9c,
+];
+const GAME_ONE_SEAL: [u8; 32] = [
+    0x1d, 0xa2, 0x9e, 0xf9, 0x1e, 0xe1, 0x98, 0x30, 0xc3, 0xe9, 0xbc, 0x7d, 0xfc, 0x8f,
+    0x0c, 0x3c, 0x99, 0xa0, 0x51, 0x44, 0xa4, 0xcd, 0xc8, 0x5d, 0x19, 0xfe, 0x4f, 0x96,
+    0xf2, 0x3e, 0x29, 0xf8,
+];
+
+#[test]
+fn seal_hash_matches_the_typescript_recipe() {
+    let env = Env::default();
+    let player = Address::from_str(&env, DEMO_PLAYER);
+    let hash = seal::acta_hash(&env, &player, 1, 1, 1_796_230_296, 2, &[1804, 2868]);
+    assert_eq!(hash, BytesN::from_array(&env, &GAME_ONE_SEAL));
+}
+
+#[test]
+fn a_real_checkmate_game_is_reconstructed_and_sealed() {
+    let (env, client, _admin) = setup();
+    env.ledger().set_timestamp(1_796_232_841);
+    let player = Address::from_str(&env, DEMO_PLAYER);
+
+    // El id de la partida real era 3; la semilla del autómata depende de él.
+    env.as_contract(&client.address, || {
+        env.storage()
+            .persistent()
+            .set(&DataKey::NextGame, &3u64);
+    });
+
+    let mut moves = Vec::new(&env);
+    for m in WIN_MOVES {
+        moves.push_back(m);
+    }
+    let seal = client.submit_game(&player, &0, &moves, &false);
+
+    assert_eq!(seal.id, 3);
+    assert_eq!(seal.outcome, 1);
+    assert_eq!(seal.reason, 1);
+    assert_eq!(seal.plies, 85);
+    assert_eq!(seal.rating_before, 1000);
+    assert_eq!(seal.rating_after, 1007);
+    assert_eq!(seal.seal, BytesN::from_array(&env, &WIN_SEAL));
+    assert_eq!(seal.review_until, 1_796_232_841 + REVIEW_SECONDS);
+
+    let acta = client.acta(&3u64).expect("el acta completo sigue vivo");
+    assert_eq!(acta.moves.len(), 85);
+    assert_eq!(acta.seal, seal.seal);
+}
+
+#[test]
+fn seals_of_keeps_the_last_twenty_games() {
+    let (env, client, _admin) = setup();
+    let player = Address::generate(&env);
+    let quiet = Vec::new(&env);
+    for _ in 0..21 {
+        client.submit_game(&player, &0, &quiet, &true);
+    }
+    let ids = client.seals_of(&player);
+    assert_eq!(ids.len(), 20);
+    assert_eq!(ids.get(0), Some(2));
+    assert_eq!(ids.get(19), Some(21));
+}
